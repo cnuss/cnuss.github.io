@@ -1,3 +1,7 @@
 theme: jekyll-theme-slate
 include:
   - .well-known
+exclude:
+  - CNAME
+  - AGENTS.md
+  - scripts
