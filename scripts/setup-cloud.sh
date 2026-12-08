@@ -30,6 +30,7 @@ CHECKSUMS
   )
 fi
 
+npx tunneld -d
 export PATH="$ruby_prefix/bin:$PATH"
 ruby -ropenssl -rpsych -rzlib -e 'abort unless RUBY_VERSION == "3.3.14"'
 export BUNDLE_GEMFILE="$tool_root/Gemfile"
@@ -47,4 +48,4 @@ if [[ -f "$BUNDLE_GEMFILE.lock" ]]; then
   export BUNDLE_FROZEN=true
 fi
 
-npx tunneld -- bundle check || bundle install
+bundle check || bundle install
