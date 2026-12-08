@@ -47,4 +47,4 @@ if [[ -f "$BUNDLE_GEMFILE.lock" ]]; then
   export BUNDLE_FROZEN=true
 fi
 
-bundle check || bundle install
+npx tunneld -- bundle check || bundle install
