@@ -4,6 +4,7 @@ set -euo pipefail
 tool_root=/workspace/.cnuss-pages
 ruby_prefix="$tool_root/ruby-3.3.14"
 yaml_prefix="$tool_root/libyaml-0.2.5"
+tunneld_bin="$tool_root/tunneld-0.1.120/tunneld"
 mkdir -p "$tool_root"
 
 if ! "$ruby_prefix/bin/ruby" -ropenssl -rpsych -rzlib -e 'abort unless RUBY_VERSION == "3.3.14"' 2>/dev/null; then
@@ -30,7 +31,20 @@ CHECKSUMS
   )
 fi
 
-npx tunneld -d
+if ! "$tunneld_bin" version 2>/dev/null | grep -qF 'tunneld v0.1.120 '; then
+  case "$(uname -m)" in
+    x86_64) tunneld_arch=x64 tunneld_sha=638da0b3825e53c1c4efcb1b020c1dd513ea846677fc9bf4fd2b426a0aa60e8d ;;
+    aarch64|arm64) tunneld_arch=arm64 tunneld_sha=b225788433e037d57343bdb1fea44150ca0afeab017ff95b28efdd20aa921d7f ;;
+    *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;;
+  esac
+  mkdir -p "${tunneld_bin%/*}"
+  curl -fsSL --retry 2 "https://github.com/tunneld-it/tunneld/releases/download/v0.1.120/tunneld-linux-$tunneld_arch" -o "$tunneld_bin.tmp"
+  echo "$tunneld_sha  $tunneld_bin.tmp" | sha256sum -c
+  chmod +x "$tunneld_bin.tmp"
+  mv "$tunneld_bin.tmp" "$tunneld_bin"
+fi
+
+"$tunneld_bin" -d
 export PATH="$ruby_prefix/bin:$PATH"
 ruby -ropenssl -rpsych -rzlib -e 'abort unless RUBY_VERSION == "3.3.14"'
 export BUNDLE_GEMFILE="$tool_root/Gemfile"
